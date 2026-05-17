@@ -1,0 +1,1213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Card Optimizer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #faf7f2;
+    --bg-elev: #f3eee5;
+    --bg-card: #ffffff;
+    --bg-hover: #f7f2e9;
+    --border: #e5dccb;
+    --border-bright: #d4c8b0;
+    --gold: #8a6d2f;
+    --gold-dim: #b39658;
+    --gold-bright: #6b5320;
+    --accent: #4a5d3a;
+    --text: #1f1d18;
+    --text-dim: #5a554a;
+    --text-muted: #8a8470;
+    --green: #4a7d5a;
+    --red: #a04a4a;
+    --blue: #3a5d8a;
+    --serif: 'Libre Baskerville', Georgia, serif;
+    --mono: 'JetBrains Mono', 'Courier New', monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 14px;
+    line-height: 1.6;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(circle at 15% 10%, rgba(138, 109, 47, 0.05), transparent 50%),
+      radial-gradient(circle at 85% 90%, rgba(74, 93, 58, 0.04), transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 32px 28px 60px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Header */
+  header {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 22px;
+    margin-bottom: 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .brand {
+    font-family: var(--serif);
+    font-size: 26px;
+    letter-spacing: 0.5px;
+    color: var(--text);
+  }
+  .brand span { color: var(--gold); font-style: italic; }
+  .tagline {
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+  .header-meta {
+    text-align: right;
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 1px;
+  }
+  .header-meta .stat {
+    color: var(--gold);
+    font-size: 18px;
+    font-family: var(--serif);
+    letter-spacing: 0;
+  }
+
+  /* Optimizer */
+  .optimizer {
+    background: linear-gradient(135deg, var(--bg-elev) 0%, var(--bg-card) 100%);
+    border: 1px solid var(--border-bright);
+    border-radius: 2px;
+    padding: 28px;
+    margin-bottom: 32px;
+    position: relative;
+    overflow: hidden;
+  }
+  .optimizer::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+  .optimizer-label {
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .optimizer-title {
+    font-family: var(--serif);
+    font-size: 22px;
+    margin-bottom: 18px;
+    color: var(--text);
+  }
+  .optimizer-title em { color: var(--gold); }
+  .search-wrap {
+    position: relative;
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .search-input {
+    flex: 1;
+    min-width: 280px;
+    background: var(--bg);
+    border: 1px solid var(--border-bright);
+    color: var(--text);
+    padding: 14px 18px;
+    font-family: var(--mono);
+    font-size: 14px;
+    border-radius: 2px;
+    transition: all 0.2s;
+  }
+  .search-input:focus {
+    outline: none;
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px rgba(138, 109, 47, 0.12);
+  }
+  .search-input::placeholder { color: var(--text-muted); }
+  .search-btn {
+    background: var(--gold);
+    color: #faf7f2;
+    border: none;
+    padding: 14px 28px;
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: all 0.2s;
+  }
+  .search-btn:hover { background: var(--gold-bright); transform: translateY(-1px); }
+
+  .quick-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+  }
+  .quick-tag {
+    background: transparent;
+    border: 1px solid var(--border-bright);
+    color: var(--text-dim);
+    padding: 6px 12px;
+    font-family: var(--mono);
+    font-size: 11px;
+    cursor: pointer;
+    border-radius: 2px;
+    letter-spacing: 0.5px;
+    transition: all 0.2s;
+  }
+  .quick-tag:hover { border-color: var(--gold); color: var(--gold); }
+
+  /* Result */
+  .result {
+    margin-top: 24px;
+    padding-top: 24px;
+    border-top: 1px dashed var(--border);
+    display: none;
+  }
+  .result.show { display: block; animation: fadeIn 0.3s ease-out; }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .result-label {
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .winner {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 18px 20px;
+    background: var(--bg);
+    border: 1px solid var(--gold);
+    border-radius: 2px;
+    margin-bottom: 14px;
+  }
+  .winner-rate {
+    font-family: var(--serif);
+    font-size: 32px;
+    color: var(--gold);
+    font-weight: 700;
+    line-height: 1;
+    min-width: 80px;
+  }
+  .winner-info { flex: 1; }
+  .winner-card {
+    font-family: var(--serif);
+    font-size: 18px;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+  .winner-reason {
+    font-size: 12px;
+    color: var(--text-dim);
+    line-height: 1.5;
+  }
+  .alternatives {
+    display: grid;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .alt-row {
+    display: grid;
+    grid-template-columns: 80px 1fr auto;
+    gap: 12px;
+    align-items: center;
+    padding: 10px 14px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    font-size: 12px;
+  }
+  .alt-rate {
+    font-family: var(--serif);
+    color: var(--gold-dim);
+    font-size: 16px;
+  }
+  .alt-card { color: var(--text-dim); }
+  .alt-note { color: var(--text-muted); font-size: 11px; font-style: italic; }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 0;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 28px;
+    overflow-x: auto;
+  }
+  .tab {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    padding: 12px 22px;
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    white-space: nowrap;
+    transition: color 0.2s;
+  }
+  .tab:hover { color: var(--text-dim); }
+  .tab.active {
+    color: var(--gold);
+    border-bottom-color: var(--gold);
+  }
+
+  /* Cards Grid */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(440px, 1fr));
+    gap: 20px;
+  }
+
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 24px;
+    transition: all 0.25s;
+    position: relative;
+  }
+  .card:hover {
+    border-color: var(--gold-dim);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(138, 109, 47, 0.08);
+  }
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 6px;
+    gap: 12px;
+  }
+  .card-issuer {
+    font-size: 10px;
+    letter-spacing: 2.5px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+  }
+  .card-fee {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-family: var(--mono);
+  }
+  .card-fee strong { color: var(--gold-dim); }
+  .card-name {
+    font-family: var(--serif);
+    font-size: 22px;
+    color: var(--text);
+    margin-bottom: 18px;
+    line-height: 1.25;
+  }
+
+  .section-label {
+    font-size: 10px;
+    letter-spacing: 2px;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin: 16px 0 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .section-label::before {
+    content: '';
+    width: 12px;
+    height: 1px;
+    background: var(--gold);
+  }
+  .first-label { margin-top: 0; }
+
+  .reward-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .reward-item {
+    display: grid;
+    grid-template-columns: 56px 1fr;
+    gap: 12px;
+    padding: 6px 0;
+    font-size: 12.5px;
+    line-height: 1.5;
+  }
+  .reward-rate {
+    font-family: var(--serif);
+    color: var(--gold);
+    font-weight: 700;
+    font-size: 14px;
+  }
+  .reward-cat { color: var(--text-dim); }
+  .reward-cat strong { color: var(--text); font-weight: 400; }
+
+  .benefit-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .benefit-item {
+    padding-left: 14px;
+    position: relative;
+    font-size: 12px;
+    color: var(--text-dim);
+    line-height: 1.55;
+  }
+  .benefit-item::before {
+    content: '◆';
+    position: absolute;
+    left: 0;
+    top: 0;
+    color: var(--gold-dim);
+    font-size: 8px;
+    line-height: 18px;
+  }
+  .benefit-item strong { color: var(--text); font-weight: 400; }
+
+  .use-when {
+    margin-top: 18px;
+    padding: 12px 14px;
+    background: var(--bg);
+    border-left: 2px solid var(--gold);
+    border-radius: 0 2px 2px 0;
+  }
+  .use-when-label {
+    font-size: 9px;
+    letter-spacing: 2.5px;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .use-when-text {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 13px;
+    color: var(--text);
+    line-height: 1.5;
+  }
+
+  /* Calendar tab */
+  .calendar-quarter {
+    margin-bottom: 22px;
+    padding: 20px 22px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+  }
+  .calendar-quarter.current {
+    border-color: var(--gold);
+    background: linear-gradient(135deg, var(--bg-card) 0%, rgba(138, 109, 47, 0.06) 100%);
+  }
+  .quarter-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px dashed var(--border);
+  }
+  .quarter-name {
+    font-family: var(--serif);
+    font-size: 18px;
+    color: var(--text);
+  }
+  .quarter-tag {
+    font-size: 10px;
+    color: var(--gold);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+  .quarter-cats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .qcat {
+    padding: 8px 14px;
+    background: var(--bg);
+    border: 1px solid var(--border-bright);
+    border-radius: 2px;
+    font-size: 12px;
+    color: var(--text-dim);
+  }
+  .qcat strong { color: var(--gold); }
+
+  /* Footer */
+  footer {
+    margin-top: 60px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+    text-align: center;
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 1px;
+  }
+
+  /* Hide non-active tab content */
+  .tab-content { display: none; }
+  .tab-content.active { display: block; animation: fadeIn 0.3s ease-out; }
+
+  @media (max-width: 600px) {
+    .container { padding: 20px 16px 40px; }
+    .cards-grid { grid-template-columns: 1fr; }
+    .brand { font-size: 22px; }
+    .optimizer-title { font-size: 18px; }
+    .header-meta { text-align: left; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div>
+      <div class="brand">Card <span>— Optimizer</span></div>
+      <div class="tagline">Maximize every dollar · Benefits ledger</div>
+    </div>
+    <div class="header-meta">
+      <div class="stat" id="cardCount">8</div>
+      <div>CARDS TRACKED</div>
+    </div>
+  </header>
+
+  <!-- OPTIMIZER -->
+  <section class="optimizer">
+    <div class="optimizer-label">▸ Purchase Optimizer</div>
+    <h2 class="optimizer-title">What are you buying? I'll tell you <em>which card to swipe.</em></h2>
+    <div class="search-wrap">
+      <input type="text" class="search-input" id="searchInput"
+        placeholder="e.g. dinner at a steakhouse, Costco gas, flight to Tokyo, Amazon order..."
+        autocomplete="off">
+      <button class="search-btn" id="searchBtn">Optimize</button>
+    </div>
+    <div class="quick-tags">
+      <button class="quick-tag" data-q="dinner at a Resy restaurant">Resy dining</button>
+      <button class="quick-tag" data-q="dinner at a restaurant">Dining</button>
+      <button class="quick-tag" data-q="groceries at Whole Foods">Whole Foods</button>
+      <button class="quick-tag" data-q="groceries at Kroger">Supermarket</button>
+      <button class="quick-tag" data-q="gas at Costco">Costco gas</button>
+      <button class="quick-tag" data-q="gas at Shell">Gas station</button>
+      <button class="quick-tag" data-q="flight booked direct with airline">Airfare</button>
+      <button class="quick-tag" data-q="hotel booked through Amex Travel">Hotel</button>
+      <button class="quick-tag" data-q="Amazon purchase">Amazon</button>
+      <button class="quick-tag" data-q="Southwest flight">Southwest</button>
+      <button class="quick-tag" data-q="Lululemon purchase">Lululemon</button>
+      <button class="quick-tag" data-q="Oura Ring purchase">Oura Ring</button>
+      <button class="quick-tag" data-q="Disney+ Hulu streaming">Streaming</button>
+      <button class="quick-tag" data-q="drugstore CVS">Drugstore</button>
+      <button class="quick-tag" data-q="Uber ride">Uber</button>
+      <button class="quick-tag" data-q="random online shopping">Other</button>
+    </div>
+    <div class="result" id="result">
+      <div class="result-label">▸ Recommendation</div>
+      <div id="resultContent"></div>
+    </div>
+  </section>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab active" data-tab="cards">All Cards</button>
+    <button class="tab" data-tab="calendar">Quarterly Calendar</button>
+    <button class="tab" data-tab="cheatsheet">Cheat Sheet</button>
+  </div>
+
+  <!-- CARDS TAB -->
+  <div class="tab-content active" id="tab-cards">
+    <div class="cards-grid" id="cardsGrid"></div>
+  </div>
+
+  <!-- CALENDAR TAB -->
+  <div class="tab-content" id="tab-calendar">
+    <div id="calendarContent"></div>
+  </div>
+
+  <!-- CHEAT SHEET TAB -->
+  <div class="tab-content" id="tab-cheatsheet">
+    <div id="cheatsheetContent"></div>
+  </div>
+
+  <footer>
+    Card data current as of 2026 · Verify activation requirements for rotating categories ·
+    Not financial advice
+  </footer>
+</div>
+
+<script>
+// =========================================================================
+// CARD DATABASE
+// =========================================================================
+const CARDS = [
+  {
+    id: 'amex-plat',
+    issuer: 'American Express',
+    name: 'Platinum Card (2025 Refresh)',
+    fee: '$895',
+    rewards: [
+      { cat: 'Flights booked direct with airline or Amex Travel (up to $500K/yr)', rate: '5x', points: 'MR' },
+      { cat: 'Prepaid hotels booked through Amex Travel', rate: '5x', points: 'MR' },
+      { cat: 'Everything else', rate: '1x', points: 'MR' }
+    ],
+    benefits: [
+      '$600 prepaid hotel credit (FHR/THC, $300 semi-annually) — UP from $200',
+      '$400 Resy dining credit ($100/quarter, at U.S. Resy restaurants) — NEW',
+      '$300 Lululemon credit ($75/quarter, U.S. stores + online, no outlets) — NEW',
+      '$300 Digital Entertainment credit (NYT, Disney+, Hulu, ESPN+, Peacock, WSJ) — UP from $240',
+      '$300 Equinox credit ($25/mo)',
+      '$200 Oura Ring credit (hardware only, annual) — NEW',
+      '$200 Uber Cash annually ($15/mo + $35 Dec; covers rides + Eats)',
+      '$120 Uber One membership credit ($10/mo, auto-renewing membership)',
+      '$209 CLEAR+ credit (annual)',
+      '$155 Walmart+ membership credit ($12.95/mo)',
+      'Global Entry ($120) / TSA PreCheck ($85) credit every 4 yrs',
+      'Unlimited Centurion Lounge access (5-hour pre-flight window starts Jul 8, 2026; guests must be on same flight)',
+      'Priority Pass Select, 10 Delta Sky Club visits/yr when flying Delta',
+      'Hilton Honors Gold + Marriott Bonvoy Gold complimentary elite status',
+      'Fine Hotels & Resorts: 4pm checkout, $100 property credit, breakfast for two, room upgrade when available',
+      'Note: Saks 5th Ave $50 semi-annual credit ENDS June 30, 2026'
+    ],
+    useWhen: 'Airfare booked direct with airline, prepaid luxury hotels via Amex Travel (now $600 credit, huge), and methodically burning $3,500+ in credits. Still terrible for non-bonus spend (1x only). With $895 fee, the math only works if you actually use Resy + Lululemon + hotel + Oura.'
+  },
+  {
+    id: 'amex-gold',
+    issuer: 'American Express',
+    name: 'Gold Card (2026 Refresh)',
+    fee: '$325',
+    rewards: [
+      { cat: 'Restaurants worldwide (incl. takeout & delivery in US, up to $50K/yr then 1x)', rate: '4x', points: 'MR' },
+      { cat: 'U.S. supermarkets (up to $25K/yr, then 1x)', rate: '4x', points: 'MR' },
+      { cat: 'Prepaid hotels booked through Amex Travel — NEW, up from 2x', rate: '5x', points: 'MR' },
+      { cat: 'Flights booked direct with airline or Amex Travel', rate: '3x', points: 'MR' },
+      { cat: 'Everything else', rate: '1x', points: 'MR' }
+    ],
+    benefits: [
+      '$120 annual dining credit ($10/mo): Grubhub, Cheesecake Factory, Five Guys, Buffalo Wild Wings (NEW), Wonder (NEW). Goldbelly & Wine.com END Jun 30, 2026',
+      '$120 Uber Cash annually ($10/mo, US only — rides + Eats)',
+      '$100 Resy credit ($50 semi-annual, at U.S. Resy restaurants)',
+      '$84 Dunkin\' credit ($7/mo)',
+      'Hertz Five Star Status — NEW (upgrades, counter skip, free additional driver; Hertz Gold+ enrollment req)',
+      'No foreign transaction fees',
+      'Amex Offers (targeted statement credits)',
+      'LIMITED-TIME: $96 Uber One membership credit (enroll by Oct 30, 2026)',
+      'LIMITED-TIME: 20% Hilton transfer bonus (through May 30, 2026)'
+    ],
+    useWhen: 'Dining out (worldwide) and U.S. supermarket runs — still the workhorse for food spend. New: also competitive for prepaid hotels via Amex Travel at 5x. 4x MR ≈ ~8% back when redeemed for premium travel.'
+  },
+  {
+    id: 'cfu',
+    issuer: 'Chase',
+    name: 'Freedom Unlimited',
+    fee: '$0',
+    rewards: [
+      { cat: 'Travel booked through Chase Travel', rate: '5%', points: 'UR' },
+      { cat: 'Dining at restaurants & takeout', rate: '3%', points: 'UR' },
+      { cat: 'Drugstore purchases', rate: '3%', points: 'UR' },
+      { cat: 'Everything else', rate: '1.5%', points: 'UR' }
+    ],
+    benefits: [
+      'No annual fee',
+      'Points become Ultimate Rewards (transferable) when paired with Sapphire Preferred/Reserve',
+      'Purchase protection (120 days, up to $500/claim)',
+      'Extended warranty (+1 year on US warranties of 3 yrs or less)',
+      'Trip cancellation/interruption insurance'
+    ],
+    useWhen: 'The catch-all for non-bonus spend. 1.5% on everything beats most cards\' base rates. Drugstore + dining bonuses kick in too. Pair with Sapphire to make UR points transferable.'
+  },
+  {
+    id: 'amazon',
+    issuer: 'Chase',
+    name: 'Amazon Prime Visa',
+    fee: '$0',
+    rewards: [
+      { cat: 'Amazon.com & Whole Foods Market (Prime members)', rate: '5%', points: 'Cash' },
+      { cat: 'Chase Travel purchases', rate: '5%', points: 'Cash' },
+      { cat: 'Gas stations, restaurants, transit', rate: '2%', points: 'Cash' },
+      { cat: 'Everything else', rate: '1%', points: 'Cash' }
+    ],
+    benefits: [
+      'No annual fee (Prime membership required)',
+      'No foreign transaction fees',
+      'Purchase protection (120 days, up to $500/claim)',
+      'Extended warranty',
+      'Baggage delay insurance, lost luggage reimbursement',
+      'Roadside dispatch'
+    ],
+    useWhen: 'Anything on Amazon, anything at Whole Foods. Also solid 2x backup for gas/dining/transit when no better card is around.'
+  },
+  {
+    id: 'citi-custom',
+    issuer: 'Citi',
+    name: 'Custom Cash (5% Cash Back)',
+    fee: '$0',
+    rewards: [
+      { cat: 'Top eligible spend category each cycle (up to $500/billing cycle)', rate: '5%', points: 'TYP' },
+      { cat: 'Everything else / overflow', rate: '1%', points: 'TYP' }
+    ],
+    benefits: [
+      'No annual fee',
+      'Auto-detects your top category each cycle from: Restaurants, Gas, Groceries, Select Travel, Select Transit, Select Streaming, Drugstores, Home Improvement, Fitness Clubs, Live Entertainment',
+      '5% capped at $500/cycle → $25/cycle max cash back ($300/yr if maxed)',
+      'Points become ThankYou Points (more valuable paired with Citi Premier/Strata)'
+    ],
+    useWhen: 'Concentrate one high-spend category here each cycle (≤$500). Best paired with a single category you can max — e.g., gas or restaurants if not already covered by Gold/Costco.'
+  },
+  {
+    id: 'costco',
+    issuer: 'Citi',
+    name: 'Costco Anywhere Visa',
+    fee: '$0',
+    rewards: [
+      { cat: 'Gas & EV charging worldwide (up to $7K/yr, then 1%)', rate: '4%', points: 'Cash' },
+      { cat: 'Restaurants & eligible travel', rate: '3%', points: 'Cash' },
+      { cat: 'Costco & Costco.com', rate: '2%', points: 'Cash' },
+      { cat: 'Everything else', rate: '1%', points: 'Cash' }
+    ],
+    benefits: [
+      'No annual fee (Costco membership required, $65 Gold Star)',
+      'No foreign transaction fees',
+      'Damage & theft purchase protection',
+      'Extended warranty',
+      'Worldwide auto rental insurance (secondary)',
+      'Travel accident insurance',
+      'Rewards paid out as annual certificate redeemable at Costco'
+    ],
+    useWhen: 'All gas purchases (4% is class-leading and includes non-Costco stations!). Costco itself only earns 2% — better than nothing, but only Visa is accepted there.'
+  },
+  {
+    id: 'southwest',
+    issuer: 'Chase',
+    name: 'Southwest Rapid Rewards',
+    fee: 'varies',
+    rewards: [
+      { cat: 'Southwest Airlines purchases', rate: '3x', points: 'RR' },
+      { cat: 'Local transit, rideshare, internet, cable, phone, streaming', rate: '2x', points: 'RR' },
+      { cat: 'Dining (incl. takeout), Rapid Rewards hotel/car partners', rate: '2x', points: 'RR' },
+      { cat: 'Everything else', rate: '1x', points: 'RR' }
+    ],
+    benefits: [
+      'Anniversary points bonus (varies by card tier — Plus 3K, Premier 6K, Priority 7.5K)',
+      'Points count toward Companion Pass qualification (135K points/yr or 100 flights)',
+      'Priority/Premier: 4 upgraded boardings/yr (Priority only)',
+      'Priority: $75 Southwest travel credit/yr',
+      'EarlyBird Check-In credits (Priority: 4/yr)',
+      '25% back on inflight purchases'
+    ],
+    useWhen: 'Southwest tickets only, really. Use it religiously if hunting Companion Pass — every dollar of spend on this card = 1 RR point toward the 135K threshold.'
+  },
+  {
+    id: 'fidelity',
+    issuer: 'Fidelity / Elan',
+    name: 'Rewards Visa Signature',
+    fee: '$0',
+    rewards: [
+      { cat: 'EVERYTHING — uncapped flat rate', rate: '2%', points: 'Cash' }
+    ],
+    benefits: [
+      'No annual fee',
+      'Rewards deposit directly into eligible Fidelity account (brokerage, Roth IRA, 529, HSA)',
+      'No category restrictions, no rotating BS, no caps',
+      'Auto rental collision damage waiver',
+      'Travel & emergency assistance',
+      'Note: 1% foreign transaction fee'
+    ],
+    useWhen: 'The default for anything with no bonus category elsewhere — beats Freedom Unlimited\'s 1.5% by a clean 0.5%. Especially powerful if rewards feed a 529 or Roth IRA.'
+  }
+];
+
+// =========================================================================
+// PURCHASE OPTIMIZER LOGIC
+// =========================================================================
+// Each rule returns matches with: cardId, effectiveRate (cents-per-dollar value),
+// displayRate, reason, and matchScore (higher = more specific)
+
+function optimize(query) {
+  const q = query.toLowerCase().trim();
+  if (!q) return [];
+
+  // Define matchers. Each returns null or {cardId, rate, displayRate, reason, score, valueCpp}
+  // valueCpp = approximate cents-per-dollar value (for ranking points-based cards fairly)
+  // MR/UR/TYP transferable points valued ~2cpp redeemed for travel; RR ~1.4cpp; cash = 1cpp
+
+  const matches = [];
+
+  const add = (cardId, displayRate, valueCpp, reason, score) => {
+    matches.push({ cardId, displayRate, valueCpp, reason, score });
+  };
+
+  // --- AMAZON / WHOLE FOODS ---
+  if (/amazon|whole\s?foods|prime/.test(q)) {
+    add('amazon', '5%', 5, 'Amazon Prime Visa earns 5% at Amazon and Whole Foods for Prime members. Uncapped, automatic.', 100);
+    add('amex-gold', '4x MR (~8%)', 8, 'Whole Foods qualifies as a U.S. supermarket on Gold (4x MR ≈ 8% travel value).', /whole/.test(q) ? 95 : 0);
+  }
+
+  // --- DINING / RESTAURANTS ---
+  if (/dinner|lunch|breakfast|brunch|restaurant|dine|dining|food|eat|takeout|delivery|doordash|grubhub|uber\s?eats|cafe|coffee\s?shop|bar|steakhouse|sushi|pizza|brewery|pub|resy/.test(q)) {
+    if (/resy/.test(q)) {
+      add('amex-plat', '$400/yr Resy credit + 1x MR', 100, 'Platinum has $400 Resy credit ($100/quarter) at U.S. Resy restaurants. Use it before any other card if dining at a Resy spot.', 100);
+    }
+    add('amex-gold', '4x MR (~8%)', 8, 'Gold\'s 4x on restaurants worldwide is class-leading. Includes takeout & delivery in the US (up to $50K/yr).', 95);
+    add('cfu', '3%', 3, 'Freedom Unlimited earns 3% on dining if you want UR cash-back.', 60);
+    add('citi-custom', '5%', 5, '5% if restaurants is your top Custom Cash category (capped at $500/cycle).', 70);
+    add('costco', '3%', 3, '3% on restaurants — solid if Gold isn\'t handy or for non-US joints.', 50);
+    add('amazon', '2%', 2, '2% on dining as a backup.', 30);
+    add('southwest', '2x RR', 2.8, '2x RR points on dining — useful for Companion Pass push.', 35);
+  }
+
+  // --- GROCERIES / SUPERMARKETS ---
+  if (/grocer|supermarket|kroger|publix|safeway|wegmans|trader\s?joe|aldi|harris\s?teeter|food\s?lion/.test(q)) {
+    add('amex-gold', '4x MR (~8%)', 8, 'U.S. supermarkets earn 4x on Gold (up to $25K/yr). Trader Joe\'s, Kroger, Publix all qualify.', 95);
+    add('citi-custom', '5%', 5, '5% if groceries is your Custom Cash category this cycle.', 75);
+    add('cfu', '1.5%', 1.5, 'No grocery bonus — fallback only.', 20);
+  }
+
+  // --- COSTCO ---
+  if (/costco/.test(q)) {
+    if (/gas|fuel|pump|fill\s?up/.test(q)) {
+      add('costco', '4%', 4, 'Costco Anywhere Visa earns 4% on all gas worldwide (incl. Costco gas), up to $7K/yr.', 100);
+    } else {
+      add('costco', '2%', 2, 'Costco only accepts Visa in-warehouse. Costco Anywhere earns 2% there.', 100);
+      add('fidelity', '2%', 2, 'Fidelity 2% Visa is tied as backup — but Costco card has no FTF and rewards in-store, so prefer Costco.', 40);
+    }
+  }
+
+  // --- GAS (non-Costco) ---
+  if (/gas|fuel|shell|exxon|chevron|bp|mobil|sunoco|wawa|sheetz|76\s|valero|citgo/.test(q) && !/costco/.test(q)) {
+    add('costco', '4%', 4, 'Costco Anywhere Visa earns 4% on gas at ANY station (Shell, Exxon, BP, etc.) — not just Costco.', 100);
+    add('citi-custom', '5%', 5, '5% if gas is your Custom Cash category — but watch the $500/cycle cap.', 90);
+    add('amazon', '2%', 2, '2% on gas as a backup.', 30);
+  }
+
+  // --- AIRFARE / FLIGHTS ---
+  if (/flight|airfare|airline|plane|ticket|delta|united|american\s?airlines|jetblue|alaska\s?air|spirit|frontier/.test(q) && !/southwest/.test(q)) {
+    const direct = /direct|airline\s?website|airline\.com|delta\.com|united\.com/.test(q);
+    const amexTravel = /amex\s?travel/.test(q);
+    if (direct || amexTravel) {
+      add('amex-plat', '5x MR (~10%)', 10, 'Platinum earns 5x MR on flights booked direct with airline or via Amex Travel. The whole point of the card.', 100);
+    } else {
+      add('amex-plat', '5x MR (~10%)', 10, 'Platinum earns 5x MR — but only if booked direct with airline or Amex Travel. OTAs get 1x.', 85);
+    }
+    add('amex-gold', '3x MR (~6%)', 6, 'Gold earns 3x MR on flights booked direct or via Amex Travel.', 70);
+    add('cfu', '5% via Chase Travel', 5, 'Freedom Unlimited earns 5% if booked through Chase Travel portal.', 60);
+  }
+
+  // --- SOUTHWEST ---
+  if (/southwest|swa|wn\b|companion\s?pass/.test(q)) {
+    add('southwest', '3x RR (~4.2%)', 4.2, 'Southwest Rapid Rewards card earns 3x on Southwest. Most importantly: spend counts toward Companion Pass.', 100);
+    add('cfu', '5% via Chase Travel', 5, 'You can also book Southwest via Chase Travel for 5% UR — but you lose RR earning & Companion Pass progress.', 50);
+  }
+
+  // --- HOTELS ---
+  if (/hotel|marriott|hilton|hyatt|ihg|airbnb|vrbo|lodging|resort|inn|motel/.test(q)) {
+    const amexTravel = /amex\s?travel|fhr|fine\s?hotels|prepaid/.test(q);
+    if (amexTravel) {
+      add('amex-plat', '5x MR + $600 credit + FHR perks', 10, 'Platinum earns 5x AND has $600/yr hotel credit + FHR benefits (4pm checkout, $100 property credit, breakfast). Best total value.', 100);
+      add('amex-gold', '5x MR (no credit/perks)', 10, 'Gold now also earns 5x on prepaid Amex Travel hotels (as of Apr 2026). Same earn rate as Plat but no $600 credit or FHR perks.', 92);
+    } else {
+      add('amex-plat', '5x MR via Amex Travel', 10, 'Book through Amex Travel as prepaid for 5x MR + $600 hotel credit. Direct-booked hotels = 1x only.', 80);
+      add('amex-gold', '5x MR via Amex Travel — NEW', 10, 'Gold now earns 5x on prepaid Amex Travel hotels (Apr 2026 update). No hotel credit though.', 75);
+    }
+    add('cfu', '5% via Chase Travel', 5, 'Chase Travel hotel bookings earn 5% UR.', 65);
+    add('costco', '3%', 3, 'Costco card gets 3% on eligible travel including hotels booked direct.', 40);
+  }
+
+  // --- DRUGSTORE / PHARMACY ---
+  if (/drugstore|pharmacy|cvs|walgreens|rite\s?aid|duane\s?reade/.test(q)) {
+    add('cfu', '3%', 3, 'Freedom Unlimited earns 3% on drugstores — best in the lineup for this category.', 95);
+    add('citi-custom', '5%', 5, '5% if drugstores is your active Custom Cash category.', 90);
+    add('fidelity', '2%', 2, 'Fidelity 2% as backup.', 30);
+  }
+
+  // --- STREAMING / SUBSCRIPTIONS ---
+  if (/stream|netflix|spotify|hulu|disney|hbo|max|apple\s?tv|youtube\s?tv|peacock|paramount|subscription/.test(q)) {
+    add('citi-custom', '5%', 5, '5% if Select Streaming is your active Custom Cash category.', 90);
+    add('southwest', '2x RR (~2.8%)', 2.8, 'Southwest card earns 2x on streaming services.', 70);
+    add('fidelity', '2%', 2, 'Fidelity 2% as flat backup.', 40);
+    add('cfu', '1.5%', 1.5, 'Last resort.', 20);
+  }
+
+  // --- TRANSIT / RIDESHARE ---
+  if (/uber|lyft|taxi|transit|subway|train|amtrak|metro|bus/.test(q)) {
+    if (/uber/.test(q) && !/eats/.test(q)) {
+      add('amex-plat', '$200/yr Uber Cash credit', 100, 'Uber Cash credit ($15/mo + $35 in Dec) covers Uber rides AND Uber Eats. Use it first.', 100);
+      add('amex-gold', '$120/yr Uber Cash credit', 100, '$10/mo Uber Cash from Gold. Stack with Platinum credit if both held.', 95);
+    }
+    add('southwest', '2x RR (~2.8%)', 2.8, '2x on local transit & rideshare.', 70);
+    add('amazon', '2%', 2, '2% on transit.', 50);
+    add('fidelity', '2%', 2, 'Fidelity 2% flat.', 40);
+  }
+
+  // --- HOME IMPROVEMENT ---
+  if (/home\s?depot|lowe'?s|hardware|home\s?improvement|tools|paint/.test(q)) {
+    add('citi-custom', '5%', 5, '5% if Home Improvement is your active Custom Cash category. Big-ticket purchases here are gold.', 90);
+    add('fidelity', '2%', 2, 'Fidelity 2% as flat backup.', 40);
+    add('cfu', '1.5%', 1.5, 'Fallback.', 20);
+  }
+
+  // --- ENTERTAINMENT ---
+  if (/concert|ticket|theater|movie|live\s?event|sports\s?game|nfl|nba|nhl|mlb/.test(q)) {
+    add('citi-custom', '5%', 5, '5% if Live Entertainment is your active Custom Cash category.', 85);
+    add('fidelity', '2%', 2, 'Fidelity 2% flat backup.', 40);
+  }
+
+  // --- LULULEMON (Platinum credit) ---
+  if (/lululemon|lulu\b|athletic\s?wear|yoga\s?pants/.test(q)) {
+    add('amex-plat', '$300/yr Lululemon credit ($75/Q)', 100, 'Platinum has $300 annual Lululemon credit, broken into $75/quarter, at U.S. stores (excl. outlets) and online. Use it first.', 100);
+    add('fidelity', '2%', 2, 'Fidelity 2% backup if you exceed the credit.', 30);
+  }
+
+  // --- OURA RING (Platinum credit) ---
+  if (/oura|smart\s?ring|wearable|fitness\s?tracker/.test(q)) {
+    add('amex-plat', '$200/yr Oura credit (hardware)', 100, 'Platinum has $200/yr Oura Ring credit — HARDWARE only, not memberships. Use for ring purchases.', 100);
+  }
+
+  // --- DIGITAL ENTERTAINMENT (Platinum credit) ---
+  if (/nyt|new\s?york\s?times|wsj|wall\s?street\s?journal|disney\+|hulu|espn|peacock|digital\s?entertainment/.test(q)) {
+    add('amex-plat', '$300/yr Digital Entertainment credit ($25/mo)', 100, 'Platinum covers NYT, WSJ, Disney+, Hulu, ESPN+, Peacock — $25/mo, $300/yr.', 100);
+    add('citi-custom', '5%', 5, '5% if streaming is your Custom Cash category.', 70);
+  }
+
+  // --- FITNESS ---
+  if (/gym|fitness|equinox|peloton|crossfit|yoga|pilates/.test(q)) {
+    if (/equinox/.test(q)) {
+      add('amex-plat', '$300/yr Equinox credit ($25/mo)', 100, 'Platinum has $300 annual Equinox credit. Use it before any other card.', 100);
+    }
+    add('citi-custom', '5%', 5, '5% if Fitness Clubs is your active Custom Cash category.', 85);
+    add('fidelity', '2%', 2, 'Fidelity backup.', 40);
+  }
+
+  // --- FOREIGN / INTERNATIONAL ---
+  if (/foreign|overseas|abroad|international|travel\s?abroad|europe|asia|japan|tokyo|paris|london/.test(q)) {
+    add('amex-gold', '4x dining / 1x else (no FTF)', 8, 'Gold has no foreign transaction fee. Great for dining abroad.', 80);
+    add('amex-plat', '1x (no FTF)', 2, 'Platinum has no FTF — only useful abroad for the 1x + airport lounge access.', 50);
+    add('amazon', '1% (no FTF)', 1, 'Amazon Visa has no FTF — fine backup for non-dining international spend.', 60);
+    add('costco', '1% on Costco / no FTF', 1, 'Costco card has no FTF.', 40);
+  }
+
+  // --- DEFAULT / EVERYTHING ELSE ---
+  // Always include Fidelity 2% as the "non-bonus spend" baseline winner
+  if (matches.length === 0 || !/amazon|whole|costco|gas|grocer|dining|restaurant|flight|hotel|southwest|drugstore|stream|home\s?improv|equinox|lululemon|oura|nyt|wsj|disney|hulu|resy|uber/.test(q)) {
+    add('fidelity', '2%', 2, 'No bonus category fits this purchase — Fidelity 2% beats everything else as the flat default.', 80);
+    add('cfu', '1.5%', 1.5, 'Freedom Unlimited 1.5% if you prefer UR points (transferable when paired with Sapphire).', 60);
+  }
+
+  // De-dupe: keep highest score per card
+  const best = {};
+  for (const m of matches) {
+    if (!best[m.cardId] || m.score > best[m.cardId].score) best[m.cardId] = m;
+  }
+  let arr = Object.values(best);
+
+  // Sort by value (cpp), tiebreak by score
+  arr.sort((a, b) => (b.valueCpp - a.valueCpp) || (b.score - a.score));
+
+  return arr;
+}
+
+// =========================================================================
+// RENDERING
+// =========================================================================
+function getCard(id) { return CARDS.find(c => c.id === id); }
+
+function renderCards() {
+  const grid = document.getElementById('cardsGrid');
+  grid.innerHTML = CARDS.map(c => `
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-issuer">${c.issuer}</div>
+        </div>
+        <div class="card-fee">AF: <strong>${c.fee}</strong></div>
+      </div>
+      <div class="card-name">${c.name}</div>
+
+      <div class="section-label first-label">Earning Rates</div>
+      <ul class="reward-list">
+        ${c.rewards.map(r => `
+          <li class="reward-item">
+            <span class="reward-rate">${r.rate}</span>
+            <span class="reward-cat">${r.cat}</span>
+          </li>
+        `).join('')}
+      </ul>
+
+      <div class="section-label">Key Benefits & Credits</div>
+      <ul class="benefit-list">
+        ${c.benefits.map(b => `<li class="benefit-item">${b}</li>`).join('')}
+      </ul>
+
+      <div class="use-when">
+        <div class="use-when-label">▸ Use When</div>
+        <div class="use-when-text">${c.useWhen}</div>
+      </div>
+    </div>
+  `).join('');
+  document.getElementById('cardCount').textContent = CARDS.length;
+}
+
+function renderResult(query) {
+  const results = optimize(query);
+  const resultEl = document.getElementById('result');
+  const content = document.getElementById('resultContent');
+
+  if (results.length === 0) {
+    content.innerHTML = `<div style="color:var(--text-dim); font-style:italic;">Couldn't read that — try something like "dinner" or "Costco gas".</div>`;
+    resultEl.classList.add('show');
+    return;
+  }
+
+  const winner = results[0];
+  const winnerCard = getCard(winner.cardId);
+  const alts = results.slice(1, 4);
+
+  content.innerHTML = `
+    <div class="winner">
+      <div class="winner-rate">${winner.displayRate}</div>
+      <div class="winner-info">
+        <div class="winner-card">${winnerCard.name}</div>
+        <div class="winner-reason">${winner.reason}</div>
+      </div>
+    </div>
+    ${alts.length ? `
+      <div class="result-label" style="margin-top:18px;">▸ Backups</div>
+      <div class="alternatives">
+        ${alts.map(a => {
+          const cd = getCard(a.cardId);
+          return `
+            <div class="alt-row">
+              <span class="alt-rate">${a.displayRate}</span>
+              <span class="alt-card">${cd.name}</span>
+              <span class="alt-note">${a.reason.length > 70 ? a.reason.slice(0,70) + '…' : a.reason}</span>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    ` : ''}
+  `;
+  resultEl.classList.add('show');
+}
+
+// =========================================================================
+// QUARTERLY CALENDAR (Citi Custom Cash strategy + Amex Gold cap tracking)
+// =========================================================================
+function renderCalendar() {
+  const now = new Date();
+  const month = now.getMonth();
+  const currentQ = Math.floor(month / 3);
+
+  const quarters = [
+    {
+      name: 'Q1 — Jan / Feb / Mar',
+      tag: 'Credit reset season',
+      tips: [
+        { card: 'Amex Platinum', strat: '<strong>Use Q1 $100 Resy credit + $75 Lululemon credit</strong> — both reset Jan 1 and expire Mar 31. Don\'t let them roll.' },
+        { card: 'Amex Platinum', strat: 'Q1 Uber Cash: $45 total ($15 × 3 months). Stack on Uber Eats orders.' },
+        { card: 'Amex Platinum', strat: 'First $300 hotel credit window opens (H1, expires Jun 30) — book FHR/THC early.' },
+        { card: 'Amex Gold', strat: 'Use $50 H1 Resy credit before June 30.' },
+        { card: 'Citi Custom Cash', strat: 'Target <strong>Restaurants</strong> or <strong>Gas</strong> — easy $500 max in winter.' },
+        { card: 'Southwest', strat: 'Companion Pass spend tracking resets Jan 1.' }
+      ]
+    },
+    {
+      name: 'Q2 — Apr / May / Jun',
+      tag: 'Travel ramp-up',
+      tips: [
+        { card: 'Amex Platinum', strat: '<strong>Burn Q2 Resy ($100) + Lululemon ($75)</strong> before Jun 30.' },
+        { card: 'Amex Platinum', strat: 'Last call: H1 $300 hotel credit + $200 airline incidental — both expire Jun 30.' },
+        { card: 'Amex Platinum', strat: '⚠ Saks credit ENDS Jun 30, 2026 — use the final $50 if you still have it.' },
+        { card: 'Amex Gold', strat: 'Mid-year check: track supermarket spend vs $25K cap.' },
+        { card: 'Amex Gold', strat: '⚠ Goldbelly + Wine.com dining credit partners END Jun 30 — switch to Buffalo Wild Wings / Wonder / Grubhub.' },
+        { card: 'Citi Custom Cash', strat: 'Switch to <strong>Travel</strong> or <strong>Live Entertainment</strong> for summer.' }
+      ]
+    },
+    {
+      name: 'Q3 — Jul / Aug / Sep',
+      tag: 'H2 credits unlock',
+      tips: [
+        { card: 'Amex Platinum', strat: 'New H2 $300 hotel credit unlocks Jul 1 — book FHR for late-summer/fall trips.' },
+        { card: 'Amex Platinum', strat: 'Q3 Resy $100 + Lululemon $75 unlocks Jul 1.' },
+        { card: 'Amex Gold', strat: 'H2 Resy credit ($50) refreshes Jul 1.' },
+        { card: 'Costco Anywhere', strat: 'Road trip season — 4% gas category maxes here.' },
+        { card: 'Citi Custom Cash', strat: 'If Southwest Companion Pass is in reach, swap to Travel category.' }
+      ]
+    },
+    {
+      name: 'Q4 — Oct / Nov / Dec',
+      tag: 'Use it or lose it',
+      tips: [
+        { card: 'Amex Platinum', strat: '<strong>⚠ CRITICAL Dec 31 cliff:</strong> Q4 Resy ($100), Q4 Lululemon ($75), $300 Equinox, $300 Digital Entertainment, $209 CLEAR+, $155 Walmart+, $200 Oura, $35 Dec Uber bonus, $120 Uber One.' },
+        { card: 'Amex Platinum', strat: 'H2 $300 hotel credit also expires Dec 31 if not used.' },
+        { card: 'Amex Gold', strat: 'Q4 dining bonanza — Thanksgiving = 4x heaven. Watch $50K dining + $25K supermarket caps.' },
+        { card: 'Amex Gold', strat: 'Limited-time Uber One $96 credit expires Oct 30, 2026.' },
+        { card: 'Amazon Prime Visa', strat: 'Black Friday / Cyber Monday on Amazon = 5%. Concentrate gift spend here.' },
+        { card: 'Citi Custom Cash', strat: 'Switch to <strong>Drugstores</strong> or <strong>Restaurants</strong> for holiday spend.' },
+        { card: 'Southwest', strat: 'Last chance for Companion Pass — Dec 31 deadline.' }
+      ]
+    }
+  ];
+
+  document.getElementById('calendarContent').innerHTML = quarters.map((q, i) => `
+    <div class="calendar-quarter ${i === currentQ ? 'current' : ''}">
+      <div class="quarter-header">
+        <div class="quarter-name">${q.name}</div>
+        <div class="quarter-tag">${i === currentQ ? '◆ YOU ARE HERE — ' : ''}${q.tag}</div>
+      </div>
+      <div class="quarter-cats">
+        ${q.tips.map(t => `<div class="qcat"><strong>${t.card}:</strong> ${t.strat}</div>`).join('')}
+      </div>
+    </div>
+  `).join('');
+}
+
+// =========================================================================
+// CHEAT SHEET
+// =========================================================================
+function renderCheatsheet() {
+  const rows = [
+    ['Dining at a Resy restaurant', 'Amex Platinum credit first', '$400/yr Resy credit ($100/Q) — then swipe Gold for 4x MR'],
+    ['Dining out (non-Resy)', 'Amex Gold', '4x MR (~8% travel value), up to $50K/yr'],
+    ['U.S. supermarkets', 'Amex Gold', '4x MR up to $25K/yr'],
+    ['Whole Foods', 'Amazon Prime Visa OR Amex Gold', '5% cash / 4x MR — Gold wins on value'],
+    ['Amazon', 'Amazon Prime Visa', '5% cash'],
+    ['Gas (any station)', 'Costco Anywhere', '4% up to $7K/yr — beats Custom Cash long-run'],
+    ['Costco in-store', 'Costco Anywhere', '2% (only Visa accepted)'],
+    ['Airfare (direct booking)', 'Amex Platinum', '5x MR (up to $500K/yr)'],
+    ['Hotels (prepaid via Amex Travel)', 'Amex Platinum', '5x MR + $600/yr credit + FHR perks'],
+    ['Hotels (prepaid Amex Travel, no credit needed)', 'Amex Gold', '5x MR (NEW Apr 2026, no annual fee bump)'],
+    ['Hotels (direct booking)', 'Chase Travel via CFU', '5% (only if booked through portal)'],
+    ['Southwest flights', 'Southwest RR', '3x RR + Companion Pass progress'],
+    ['Drugstores (CVS/Walgreens)', 'Chase Freedom Unlimited', '3% UR'],
+    ['Streaming (Disney+/Hulu/ESPN+/Peacock)', 'Amex Platinum credit', '$300/yr Digital Entertainment credit ($25/mo)'],
+    ['NYT / WSJ subscription', 'Amex Platinum credit', 'Covered by $300 Digital Entertainment credit'],
+    ['Lululemon', 'Amex Platinum credit', '$300/yr ($75/Q), U.S. stores + online (no outlets)'],
+    ['Oura Ring (hardware)', 'Amex Platinum credit', '$200/yr — hardware only, not memberships'],
+    ['Equinox', 'Amex Platinum credit', '$300/yr ($25/mo)'],
+    ['Uber rides / Eats', 'Amex Platinum credit first', '$200/yr Uber Cash — then Gold $120/yr'],
+    ['Uber One membership', 'Amex Platinum credit', '$120/yr (auto-renew) — Gold also has limited $96 offer'],
+    ['Walmart+ membership', 'Amex Platinum credit', '$155/yr ($12.95/mo)'],
+    ['CLEAR+ membership', 'Amex Platinum credit', '$209/yr'],
+    ['Home improvement (big purchase)', 'Citi Custom Cash', '5% on first $500 — then Fidelity 2%'],
+    ['Foreign purchases', 'Amex Gold or Amex Plat', 'No FTF — Gold for dining, Plat for travel'],
+    ['Hertz car rental', 'Amex Gold or Plat', 'Both have Five Star+ status — Gold got it NEW Apr 2026'],
+    ['Everything else / catch-all', 'Fidelity 2%', '2% uncapped → 529 / Roth IRA']
+  ];
+
+  document.getElementById('cheatsheetContent').innerHTML = `
+    <div style="background:var(--bg-card); border:1px solid var(--border); border-radius:2px; overflow:hidden;">
+      <div style="display:grid; grid-template-columns:1.2fr 1.5fr 2fr; gap:0;
+                  background:var(--bg-elev); border-bottom:1px solid var(--gold-dim);
+                  padding:14px 20px; font-size:10px; letter-spacing:2.5px; color:var(--gold);
+                  text-transform:uppercase;">
+        <div>Category</div><div>Card to Use</div><div>Earning / Note</div>
+      </div>
+      ${rows.map((r, i) => `
+        <div style="display:grid; grid-template-columns:1.2fr 1.5fr 2fr; gap:0;
+                    padding:14px 20px; border-bottom:1px solid var(--border);
+                    background:${i % 2 ? 'var(--bg-card)' : 'var(--bg-elev)'};
+                    font-size:13px; align-items:center;">
+          <div style="color:var(--text-dim); font-family:var(--serif); font-style:italic;">${r[0]}</div>
+          <div style="color:var(--text); font-weight:500;">${r[1]}</div>
+          <div style="color:var(--gold); font-size:12px;">${r[2]}</div>
+        </div>
+      `).join('')}
+    </div>
+
+    <div style="margin-top:28px; padding:20px 24px; background:var(--bg-card);
+                border-left:3px solid var(--gold); border-radius:2px;">
+      <div style="font-family:var(--serif); font-size:16px; color:var(--gold); margin-bottom:10px;">
+        Strategic notes
+      </div>
+      <ul style="list-style:none; display:flex; flex-direction:column; gap:10px;
+                 font-size:13px; color:var(--text-dim); line-height:1.6;">
+        <li>◆ <strong style="color:var(--text);">Platinum ROI math (2026):</strong> $895 AF vs ~$3,500+ in credits. Break-even requires using Resy ($400), Lululemon ($300), hotel ($600), digital entertainment ($300), Uber ($200) — that's $1,800 right there. Add Equinox if you go.</li>
+        <li>◆ <strong style="color:var(--text);">MR points</strong> are most valuable transferred to airline partners (~2cpp). If you only redeem for statement credit, MR drops to ~1cpp and Gold loses to the Fidelity 2%.</li>
+        <li>◆ <strong style="color:var(--text);">New Gold 5x on prepaid hotels</strong> (Apr 2026) now matches Platinum's earn rate — but Plat still wins overall via the $600 hotel credit + FHR perks. Use Gold only if you've already maxed Plat's hotel credit.</li>
+        <li>◆ <strong style="color:var(--text);">Citi Custom Cash 5%</strong> only beats Costco 4% on gas if you stay under $500/cycle. Above that → Costco wins.</li>
+        <li>◆ <strong style="color:var(--text);">UR points</strong> are only transferable if you also hold a Sapphire Preferred/Reserve. Otherwise Freedom Unlimited's UR are just 1.5% cash.</li>
+        <li>◆ <strong style="color:var(--text);">Companion Pass</strong>: 135K RR points (or 100 flights) in a calendar year unlocks a free companion for the rest of that year + next year. Every $1 spent on the Southwest card = 1 RR toward this.</li>
+        <li>◆ <strong style="color:var(--text);">Fidelity 2%</strong> rewards can deposit into a 529 — a clean way to convert spend into tax-advantaged growth.</li>
+        <li>◆ <strong style="color:var(--text);">Centurion Lounge change Jul 8, 2026:</strong> 5-hour pre-flight window enforced, guests must be on same flight. Plan family lounge visits accordingly.</li>
+      </ul>
+    </div>
+  `;
+}
+
+// =========================================================================
+// EVENT WIRING
+// =========================================================================
+document.addEventListener('DOMContentLoaded', () => {
+  renderCards();
+  renderCalendar();
+  renderCheatsheet();
+
+  const input = document.getElementById('searchInput');
+  const btn = document.getElementById('searchBtn');
+
+  const fire = () => {
+    const q = input.value.trim();
+    if (q) renderResult(q);
+  };
+
+  btn.addEventListener('click', fire);
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter') fire();
+  });
+
+  // Quick tags
+  document.querySelectorAll('.quick-tag').forEach(tag => {
+    tag.addEventListener('click', () => {
+      input.value = tag.dataset.q;
+      fire();
+    });
+  });
+
+  // Tabs
+  document.querySelectorAll('.tab').forEach(t => {
+    t.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(x => x.classList.remove('active'));
+      t.classList.add('active');
+      document.getElementById('tab-' + t.dataset.tab).classList.add('active');
+    });
+  });
+});
+</script>
+</body>
+</html>
